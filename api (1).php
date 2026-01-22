@@ -103,12 +103,13 @@ Route::namespace('Api')->name('api.')->group(function () {
     });
 
     Route::get('td/quote/{symbol}', function ($symbol, \App\Services\TwelveDataService $td) {
-        $symbol = str_replace('-', '/', $symbol);
+        $symbol = str_replace(['-', '_'], '/', $symbol);
+        [$base, $quote] = array_pad(explode('/', $symbol, 2), 2, null);
 
         try {
             return response()->json([
                 'success' => true,
-                'data' => $td->quote($symbol),
+                'data' => $td->quoteForPair($base, $quote),
             ]);
         } catch (\Throwable $e) {
             return response()->json([
